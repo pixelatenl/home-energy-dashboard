@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { FileText, Settings, SlidersHorizontal } from "lucide-react"
+import { Settings, SlidersHorizontal } from "lucide-react"
 import EstimatedBillCard from "@/components/EstimatedBillCard"
 import PageLayout from "@/components/PageLayout"
 import PanelHeader from "@/components/PanelHeader"
@@ -11,14 +11,6 @@ interface ProfileSection {
   title: string
   description: string
   note?: string
-}
-
-const CONTRACT_SECTION: ProfileSection = {
-  icon: FileText,
-  title: "My energy contract",
-  description:
-    "Provider, contract type (dynamic), current tariff basis, feed-in conditions.",
-  note: "No contract data connected yet",
 }
 
 const CALIBRATION_SECTION: ProfileSection = {
@@ -57,25 +49,18 @@ function PlaceholderCard({ section }: { section: ProfileSection }) {
   )
 }
 
-// The profile spoke: the household's energy contract, the estimated
-// bill, the bill calibration and the settings. The bill card is live
-// (one month at a time, current month to date by default); the other
-// three are placeholder cards for now. The data availability note
-// leads the page, in the same stub-card idiom as the other pages'
-// data-start notes. No period navigator: the bill card carries its
-// own month selector.
+// The profile spoke: the estimated bill, the bill calibration and the
+// settings. The bill card is live (one month at a time, the current
+// month to date by default, the month picked in the card's dropdown
+// and kept in the URL) and leads the page; the other two are
+// placeholder cards for now. No period navigator: the bill card
+// carries its own month selector.
 function ProfilePage() {
   return (
     <PageLayout
       title="Profile"
-      subtitle="Your contract, estimated bill and settings"
+      subtitle="Your estimated bill, calibration and settings"
     >
-      <Card>
-        <CardContent className="text-sm text-muted-foreground">
-          Data collection started on 10 October 2026.
-        </CardContent>
-      </Card>
-      <PlaceholderCard section={CONTRACT_SECTION} />
       <EstimatedBillCard />
       <PlaceholderCard section={CALIBRATION_SECTION} />
       <PlaceholderCard section={SETTINGS_SECTION} />

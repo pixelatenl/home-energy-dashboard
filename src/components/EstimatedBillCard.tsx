@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useCallback } from "react"
 import { Receipt } from "lucide-react"
+import { useSearchParams } from "react-router-dom"
 import SkeletonReveal from "@/components/SkeletonReveal"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -10,16 +11,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableRow,
+} from "@/components/ui/table"
 import type { ProfileBillAssumptions, ProfileBillComponents } from "@/lib/api"
-import { DEFAULT_DATA_START, periodLabel, todayString } from "@/lib/period"
-import { formatEur, signedEur } from "@/lib/statCard"
+import { billTable, formatBillEur } from "@/lib/billLines"
+import {
+  DEFAULT_DATA_START,
+  decodeParams,
+  encodePeriod,
+  periodLabel,
+  todayString,
+} from "@/lib/period"
 import { useProfileBill } from "@/lib/useProfileBill"
-
-const MONTH_SHORT_YEAR = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  month: "short",
-  year: "numeric",
-})
 
 // All YYYY-MM keys from startMonth to endMonth, inclusive.
 function monthKeysBetween(startMonth: string, endMonth: string): string[] {
@@ -37,36 +52,21 @@ function monthKeysBetween(startMonth: string, endMonth: string): string[] {
   return keys
 }
 
-// One breakdown row: a muted label and its value, the heating model
-// card's input-line idiom.
-function BillRow({
-  label,
-  value,
-  emphasis = false,
-  indent = false,
-}: {
-  label: string
-  value: string
-  emphasis?: boolean
-  indent?: boolean
-}) {
-  return (
-    <li
-      className={`flex justify-between gap-2 text-xs tabular-nums ${
-        indent ? "pl-3" : ""
-      } ${
-        emphasis ? "font-medium text-foreground" : "text-muted-foreground"
-      }`}
-    >
-      <span>{label}</span>
-      <span>{value}</span>
-    </li>
-  )
+// "October 2026" for a YYYY-MM key: the app's month period label.
+function monthLabel(month: string): string {
+  return periodLabel({ kind: "month", date: `${month}-15` })
 }
 
-// The card body once a month with data is loaded: the estimated total
-// with its markers, the component breakdown rows, and the assumptions
-// in an expandable section (the heat page's assumptions idiom behind a
+// The small marker chip: the current month in the dropdown, the
+// in-progress and partial-month markers next to the total caption.
+const CHIP =
+  "rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-chip-foreground"
+
+// The card body once a month with data is loaded: the month caption
+// with its markers, the itemized bill table (one row per charge
+// component exactly as the API returns it, whatever the components
+// are) with the visually separated total row, and the assumptions in
+// an expandable section (the heat page's assumptions idiom behind a
 // details toggle).
 function BillBody({
   month,
@@ -81,92 +81,51 @@ function BillBody({
   inProgress: boolean
   partialMonth: boolean
 }) {
-  const fixed = components.fixed
-  const unknownPrice =
-    components.import.has_unknown_price ||
-    components.export.has_unknown_price ||
-    components.gas.has_unknown_price
+  const table = billTable(components)
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xl font-semibold tabular-nums">
-          {formatEur(components.total_eur)}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <p className="text-sm text-muted-foreground">
+          estimated total for {monthLabel(month)}
         </p>
-        <span className="text-sm text-muted-foreground">
-          estimated total for{" "}
-          {periodLabel({ kind: "month", date: `${month}-15` })}
-        </span>
-        {inProgress && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-chip-foreground">
-            in progress
-          </span>
-        )}
-        {partialMonth && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-chip-foreground">
-            partial month
-          </span>
-        )}
+        {inProgress && <span className={CHIP}>in progress</span>}
+        {partialMonth && <span className={CHIP}>partial month</span>}
       </div>
-      <ul className="mt-3 space-y-1">
-        <BillRow
-          label={`Import (${components.import.kwh.toFixed(1)} kWh)`}
-          value={formatEur(components.import.cost_eur)}
-        />
-        <BillRow
-          label={`Export credit incl. bonus (${components.export.kwh.toFixed(1)} kWh)`}
-          value={signedEur(
-            -(components.export.credit_eur + components.export.bonus_eur)
-          )}
-        />
-        <BillRow
-          label={`Gas (${components.gas.billed_m3.toFixed(1)} m3 billed)`}
-          value={formatEur(components.gas.cost_eur)}
-        />
-        <BillRow
-          label="Fixed costs"
-          value={formatEur(components.fixed.total_eur)}
-        />
-        <BillRow
-          indent
-          label="Energy tax, electricity"
-          value={formatEur(fixed.electricity.energy_tax)}
-        />
-        <BillRow
-          indent
-          label="Energy tax, gas"
-          value={formatEur(fixed.gas.energy_tax)}
-        />
-        <BillRow
-          indent
-          label="Supply costs, electricity"
-          value={formatEur(fixed.electricity.supply)}
-        />
-        <BillRow
-          indent
-          label="Supply costs, gas"
-          value={formatEur(fixed.gas.supply)}
-        />
-        <BillRow
-          indent
-          label="Energy tax reduction"
-          value={signedEur(fixed.electricity.energy_tax_reduction)}
-        />
-        <BillRow
-          indent
-          label="Grid costs, electricity"
-          value={formatEur(fixed.electricity.grid)}
-        />
-        <BillRow
-          indent
-          label="Grid costs, gas"
-          value={formatEur(fixed.gas.grid)}
-        />
-        <li className="flex justify-between gap-2 border-t pt-1 text-xs font-medium text-foreground tabular-nums">
-          <span>Total</span>
-          <span>{formatEur(components.total_eur)}</span>
-        </li>
-      </ul>
-      {unknownPrice && (
+      <Table>
+        <TableBody>
+          {table.lines.map((line) => (
+            <TableRow key={line.key}>
+              <TableCell
+                className={
+                  line.depth > 0
+                    ? "pl-6 text-muted-foreground"
+                    : "text-foreground"
+                }
+              >
+                {line.label}
+              </TableCell>
+              <TableCell className="text-right text-muted-foreground tabular-nums">
+                {line.quantity ?? ""}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {formatBillEur(line.amountEur)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter className="border-t-2 bg-muted/60">
+          <TableRow className="hover:bg-transparent">
+            <TableCell className="py-3 text-lg font-bold text-foreground">
+              Estimated total
+            </TableCell>
+            <TableCell className="py-3" />
+            <TableCell className="py-3 text-right text-lg font-bold tabular-nums text-foreground">
+              {formatBillEur(table.totalEur)}
+            </TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+      {table.hasUnknownPrice && (
         <p className="mt-2 text-xs text-subtle-foreground">
           Some hours or days had no known price; their volumes count but
           not their cost.
@@ -198,26 +157,55 @@ function BillBody({
 
 // The profile page's Estimated bill card: live, one local calendar
 // month at a time. The current month to date is the default; every
-// completed month since the data start is selectable in the header's
-// segmented control (the nav idiom). The body shows the total, the
-// component breakdown (import, export credit plus bonus, gas, the
-// fixed components, total) and the model's assumptions behind an
-// expandable section.
+// calendar month from the data start through the current month is
+// selectable in the header's dropdown, newest first, with the current
+// month marked as in progress. The selection lives in the URL through
+// the existing period/date param pattern (period=month and an anchor
+// date inside the month), so reloads and kiosk refetches keep it. The
+// body is an itemized bill table with a separated total row.
 function EstimatedBillCard() {
+  const [searchParams, setSearchParams] = useSearchParams()
   // Fresh on every render, so the default month follows the clock
   // across midnight on a long-lived kiosk session.
   // eslint-disable-next-line react/purity
-  const currentMonth = todayString(new Date()).slice(0, 7)
+  const now = new Date()
+  const currentMonth = todayString(now).slice(0, 7)
+  // Every calendar month with data, oldest first; the dropdown lists
+  // them newest first.
   const months = monthKeysBetween(
     DEFAULT_DATA_START.slice(0, 7),
     currentMonth
   )
-  // Null means "not chosen yet": the current month to date.
-  const [chosen, setChosen] = useState<string | null>(null)
-  const month = chosen ?? currentMonth
+  // The URL round-trips the selection through the shared period/date
+  // params. A missing, non-month or out-of-range value falls back to
+  // the current month, the default.
+  const urlPeriod = decodeParams(searchParams, now)
+  const urlMonth =
+    urlPeriod.kind === "month" ? urlPeriod.date.slice(0, 7) : null
+  const month =
+    urlMonth !== null && months.includes(urlMonth) ? urlMonth : currentMonth
   const { data, status } = useProfileBill(month)
+  // Only the response for the selected month renders: a stale response
+  // from the previous month never shows under the new month's caption.
+  const bill = data !== null && data.month === month ? data : null
+  const loading = bill === null && status !== "error"
 
-  const loading = status === "loading" && data === null
+  // Writes the selection into the existing period/date params, merging
+  // into the other params (mode) instead of replacing them, exactly
+  // like the analytical pages' period navigator does.
+  const chooseMonth = useCallback(
+    (next: string) => {
+      setSearchParams((prev) => {
+        const params = new URLSearchParams(prev)
+        const encoded = encodePeriod({ kind: "month", date: `${next}-15` })
+        params.set("period", encoded.period)
+        params.set("date", encoded.date)
+        return params
+      })
+    },
+    [setSearchParams],
+  )
+
   const skeleton = (
     <Card className="min-h-64" aria-busy="true">
       <div className="grid auto-rows-min items-start gap-1 px-4">
@@ -225,10 +213,11 @@ function EstimatedBillCard() {
         <Skeleton className="h-5 w-72" />
       </div>
       <CardContent className="space-y-1.5">
-        <Skeleton className="h-7 w-32" />
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((index) => (
+        <Skeleton className="h-4 w-56" />
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => (
           <Skeleton key={index} className="h-4 w-full" />
         ))}
+        <Skeleton className="h-8 w-full" />
       </CardContent>
     </Card>
   )
@@ -246,23 +235,21 @@ function EstimatedBillCard() {
             fixed supplier and grid costs, and saldering for export.
           </CardDescription>
           <CardAction>
-            <div className="inline-flex rounded-md border p-1">
-              {months.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={key === month}
-                  onClick={() => setChosen(key)}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none ${
-                    key === month
-                      ? "bg-white/20 text-chip-foreground shadow-card"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {MONTH_SHORT_YEAR.format(new Date(`${key}-01T00:00:00Z`))}
-                </button>
-              ))}
-            </div>
+            <Select value={month} onValueChange={chooseMonth}>
+              <SelectTrigger size="sm" aria-label="Bill month">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[...months].reverse().map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {monthLabel(key)}
+                    {key === currentMonth && (
+                      <span className={CHIP}>in progress</span>
+                    )}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -270,8 +257,8 @@ function EstimatedBillCard() {
             <p className="text-sm text-subtle-foreground">
               Could not load the bill estimate. Try again in a moment.
             </p>
-          ) : data === null ? null : data.status === "empty" ||
-            data.components === null ? (
+          ) : bill === null ? null : bill.status === "empty" ||
+            bill.components === null ? (
             <p className="text-sm text-subtle-foreground">
               No data for this month yet. Data collection started on 10
               October 2026.
@@ -279,10 +266,10 @@ function EstimatedBillCard() {
           ) : (
             <BillBody
               month={month}
-              components={data.components}
-              assumptions={data.assumptions}
-              inProgress={data.in_progress}
-              partialMonth={data.partial_month}
+              components={bill.components}
+              assumptions={bill.assumptions}
+              inProgress={bill.in_progress}
+              partialMonth={bill.partial_month}
             />
           )}
         </CardContent>
