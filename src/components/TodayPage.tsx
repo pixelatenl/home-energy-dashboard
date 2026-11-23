@@ -153,7 +153,7 @@ function TodayPage() {
     <PageLayout
       title={greetingFor(nowTick)}
       subtitle="Monitor your household energy use"
-      actions={<DataFreshnessLabel />}
+      headerNote={<DataFreshnessLabel />}
     >
       {/* The stats grid spans the full page width: four cards per
           row, every cell the same height, two rows - Live power (the
