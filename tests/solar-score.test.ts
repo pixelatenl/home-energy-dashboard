@@ -44,9 +44,9 @@ describe("todaySolarScore: today's entry of the daily forecast", () => {
 });
 
 describe("solarScoreLabel: the chip's label", () => {
-  it("reads Solar score {n}/100, rounded to a whole number", () => {
-    assert.equal(solarScoreLabel(72), "Solar score 72/100");
-    assert.equal(solarScoreLabel(72.6), "Solar score 73/100");
+  it("reads Score {n}/100, rounded to a whole number", () => {
+    assert.equal(solarScoreLabel(72), "Score 72/100");
+    assert.equal(solarScoreLabel(72.6), "Score 73/100");
   });
 
   it("returns null without a score, so the chip hides", () => {

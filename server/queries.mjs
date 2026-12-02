@@ -265,6 +265,24 @@ export function pricedGridFigures(importByHour, exportByHour, priceRows) {
   return { importCost, exportCredit };
 }
 
+// The self-usage share of a range's PV production: the share of pvKwh
+// the home consumed on site, i.e. production minus the solar share of
+// the grid export. With a net P1 meter the split between direct solar
+// export and battery export cannot be measured, so the solar share of
+// the export is approximated as solarExportKwh = max(0, exportKwh -
+// dischargedKwh): battery discharge covers grid export first. The
+// share is clamped to 0-100 (on dark days the battery's deliberate
+// export can exceed production, which must not read negative) and
+// rounded to one decimal; null while production is zero. Pure.
+export function selfConsumptionPct(pvKwh, exportKwh, dischargedKwh) {
+  if (pvKwh <= 0) {
+    return null;
+  }
+  const solarExportKwh = Math.max(0, exportKwh - dischargedKwh);
+  const pct = ((pvKwh - solarExportKwh) / pvKwh) * 100;
+  return Math.round(Math.min(100, Math.max(0, pct)) * 10) / 10;
+}
+
 // Range metrics from the verified energy_delta counters: sum(delta_kwh)
 // per entity within the range, bucketed per hour so cost can join the
 // price table. Hours without a price row count toward kWh but not
@@ -347,12 +365,15 @@ export async function getRangeMetrics(startMs, endMs) {
   metrics.export_kwh = round2(exportKwh);
   if (map.pv !== null) {
     metrics.pv_kwh = round2(pvKwh);
-    // Share of the range's production used on site: what was neither
-    // exported. Null while production is zero (e.g. before sunrise).
-    if (pvKwh > 0) {
-      metrics.self_consumption_pct =
-        Math.round(((pvKwh - exportKwh) / pvKwh) * 1000) / 10;
-    }
+    // Share of the range's production used on site: production minus
+    // the solar share of the export, with battery discharge covering
+    // grid export first (see selfConsumptionPct). Null while
+    // production is zero (e.g. before sunrise).
+    metrics.self_consumption_pct = selfConsumptionPct(
+      pvKwh,
+      exportKwh,
+      dischargedKwh
+    );
     const bothBatteryMissing =
       map.batteryCharging === null && map.batteryDischarging === null;
     // The two battery terms of the consumption formula, each zeroed

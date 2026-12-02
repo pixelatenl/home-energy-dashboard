@@ -18,5 +18,5 @@ export function todaySolarScore(
 // The chip's label, or null when there is no score to show (the chip
 // then hides entirely).
 export function solarScoreLabel(score: number | null): string | null {
-  return score === null ? null : `Solar score ${Math.round(score)}/100`
+  return score === null ? null : `Score ${Math.round(score)}/100`
 }

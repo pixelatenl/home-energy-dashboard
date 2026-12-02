@@ -56,7 +56,7 @@ const TODAY_CHART_H = 48;
 
 // The two cards' tooltips: what each headline and curve reads.
 const SOLAR_TODAY_TOOLTIP =
-  "Actual solar production today: the headline is the day total so far, the curve the hourly output, with the dashed line the hourly forecast. Self usage is the share of today's solar the home consumed on site instead of feeding it into the grid. The Solar score chip grades the day's forecast conditions from 0 to 100.";
+  "Actual solar production today: the headline is the day total so far, the curve the hourly output, with the dashed line the hourly forecast. The Self chip is the share of today's solar the home consumed on site instead of feeding into the grid. The Score chip grades the day's forecast conditions from 0 to 100.";
 const BATTERY_TODAY_TOOLTIP =
   "Energy moved through the battery today: charged in amber above the zero line, discharged in green below, per hour. The headline is the day's charged total.";
 
@@ -243,7 +243,7 @@ function TodaySolarChart({
   const hasForecast = forecast !== null && forecast.length > 0;
   const hasActual = actual.some((hour) => hour.kwh > 0);
   // The score chip's label, or null when today's daily forecast row
-  // carries no score: the chip then hides and the Self usage chip
+  // carries no score: the chip then hides and the Self chip
   // stands alone.
   const scoreLabel = solarScoreLabel(solarScore);
 
@@ -300,7 +300,7 @@ function TodaySolarChart({
                 variant="outline"
                 className="border-white/25 bg-white/15 text-chip-foreground tabular-nums"
               >
-                Self usage:{" "}
+                Self{" "}
                 {selfConsumptionPct === null
                   ? "\u2014"
                   : `${Math.round(selfConsumptionPct)}%`}
