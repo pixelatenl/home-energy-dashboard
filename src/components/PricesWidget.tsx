@@ -20,7 +20,7 @@ import {
   priceLevelState,
   pricePaletteEndpoints,
 } from "@/lib/priceColors";
-import { useDataRefreshListener } from "@/lib/useDataRefresh";
+import { useDataRefreshListener, useRefetchOnWake } from "@/lib/useDataRefresh";
 import {
   amsterdamNow,
   amsterdamSlotHourOf,
@@ -433,8 +433,20 @@ function PricesWidget() {
     void load();
   }, [load]);
 
+  // Re-fetch on the same 5-minute cadence as the AI advisory, so a
+  // long-lived kiosk tab picks up new hourly prices (today and
+  // tomorrow's publication around 18:00) without a remount.
+  useEffect(() => {
+    const id = setInterval(() => void load(), 5 * 60_000);
+    return () => clearInterval(id);
+  }, [load]);
+
   // Re-fetch immediately when the header refresh button fires.
   useDataRefreshListener(load);
+
+  // Catch up immediately when the kiosk tab wakes up (focus) or the
+  // network connection returns (online), matching the advisory card.
+  useRefetchOnWake(load);
 
   const today = todayInAmsterdam();
   // Calendar-safe: adding 24 hours to now would keep yesterday's date

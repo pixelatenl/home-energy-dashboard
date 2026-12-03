@@ -129,10 +129,6 @@ function formatNowLocal(t) {
   )}:${pad2(Math.abs(t.offsetMin) % 60)}`;
 }
 
-function weekdayOf(t) {
-  return WEEKDAYS[new Date(Date.UTC(t.year, t.month - 1, t.day)).getUTCDay()];
-}
-
 // The calendar day `days` after the given local moment (same offset).
 // Exported for the monologue layer, which needs the calendar day after the
 // request moment to keep the TOMORROW section and the weekday sections
@@ -533,10 +529,6 @@ export function validateModelOutput(output, sections) {
   const tomorrowPublished =
     tomorrowSection !== undefined &&
     tomorrowSection.facts?.prices_published === true;
-  const comingDaysSection = (Array.isArray(sections) ? sections : []).find(
-    (s) => s.id === "coming_days"
-  );
-
   // The selected worthwhile candidate from the sections the model received:
   // its presence means an action exists (contract section 4).
   const todaySection = (Array.isArray(sections) ? sections : []).find(

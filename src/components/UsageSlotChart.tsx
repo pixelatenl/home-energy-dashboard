@@ -21,6 +21,8 @@ const TOP = 10;
 const BASE = HEIGHT - 6;
 const PRICE_MIN_GAP = 0.01;
 const GRID_LINES = 3;
+// Stable fallback so the slots array keeps its reference across renders.
+const NO_SLOTS: UsageSlot[] = [];
 
 function formatKwh(value: number): string {
   return `${value.toFixed(1)} kWh`;
@@ -127,7 +129,7 @@ function UsageSlotChart({
   const [priceOverlay, setPriceOverlay] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const slots = data?.slots.series ?? [];
+  const slots = data?.slots.series ?? NO_SLOTS;
   const unit = data?.slots.unit ?? "hour";
   const slotCount = Math.max(1, slots.length);
   const slotWidth = WIDTH / slotCount;
@@ -138,7 +140,13 @@ function UsageSlotChart({
   const barValue = (slot: UsageSlot): number =>
     mode === "energy" ? slot.kwh : (slot.cost_eur ?? 0);
   const barMax = useMemo(
-    () => Math.max(...slots.map((slot) => barValue(slot)), 0.001),
+    () =>
+      Math.max(
+        ...slots.map((slot) =>
+          mode === "energy" ? slot.kwh : (slot.cost_eur ?? 0),
+        ),
+        0.001,
+      ),
     [slots, mode],
   );
   const step = niceStep(barMax / GRID_LINES);

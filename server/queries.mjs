@@ -2182,7 +2182,6 @@ export async function getUsageSlots(fromMs, toMs) {
 
 // The local date keys of one "YYYY-MM" month key.
 function keysOfMonth(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
   const last = daysInMonthOf(`${monthKey}-01`);
   const keys = [];
   for (let day = 1; day <= last; day += 1) {

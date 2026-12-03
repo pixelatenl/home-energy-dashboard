@@ -86,7 +86,6 @@ export function getHaFetchInfo() {
 export function mergePriceCurve({
   now,
   currentHourMs,
-  todayKey,
   tomorrowKey,
   windowEndKey,
   dbRows,
