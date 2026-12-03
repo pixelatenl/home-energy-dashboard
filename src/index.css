@@ -425,6 +425,28 @@
   will-change: transform;
 }
 
+/* The live power card's house outline: a pulse segment travels along
+   the outline in the path's drawn direction, linear and seamless.
+   The pulse paths carry pathLength="100" with a dash of 25, so one
+   cycle advances the dash by its full normalized length, wrapping
+   the quarter-length segment around the whole contour; the speed
+   comes from the draw's pulse steps via the animation duration, and
+   animation-direction: reverse (set inline while exporting) runs the
+   pulse the other way, the flow lines' language for backwards
+   flows. */
+@keyframes house-pulse {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.house-pulse {
+  animation-name: house-pulse;
+  animation-duration: 4s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
 /* Time-of-day background: clouds drift across the widget via transform
    only, very slowly; the traversal is generous so the animation stays
    seamless at every widget width. */
