@@ -1,5 +1,15 @@
 import type { LucideIcon } from "lucide-react"
-import { Battery, Calendar, Flame, House, Plug, Sun } from "lucide-react"
+import {
+  Battery,
+  Calendar,
+  Flame,
+  Hammer,
+  House,
+  Map,
+  Plug,
+  Ruler,
+  Sun,
+} from "lucide-react"
 import PageLayout from "@/components/PageLayout"
 import PanelHeader from "@/components/PanelHeader"
 import ProfileNav from "@/components/ProfileNav"
@@ -18,11 +28,14 @@ interface HouseFact {
   detail?: string
 }
 
-// The house's fixed installation facts, one definition-list row
-// each: a small device icon + muted label on the left, the
-// regular-weight value on the right. Facts with more detail carry a
-// sub-row; all values are fixed installation facts.
+// The house's fixed facts, one definition-list row each: a small
+// icon + muted label on the left, the regular-weight value on the
+// right. The house facts lead the list; facts with more detail carry
+// a sub-row. All values are fixed house and installation facts.
 const FACTS: HouseFact[] = [
+  { icon: Ruler, label: "Living space", value: "182 m2" },
+  { icon: Map, label: "Land", value: "336 m2" },
+  { icon: Hammer, label: "Built", value: "1970" },
   {
     icon: Sun,
     label: "Solar",
