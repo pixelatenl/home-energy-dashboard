@@ -62,12 +62,32 @@ function monthLabel(month: string): string {
 const CHIP =
   "rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-chip-foreground"
 
-// The card body once a month with data is loaded: the month caption
-// with its markers, the itemized bill table (one row per charge
-// component exactly as the API returns it, whatever the components
-// are) with the visually separated total row, and the assumptions in
-// an expandable section (the heat page's assumptions idiom behind a
-// details toggle).
+// The bill paper: the bill presentation sits on an explicit light
+// palette declared on the panel itself (not theme tokens), so it
+// reads like a printed statement page in both light and dark themes
+// and contrasts clearly with the surrounding dark glass card.
+const PAPER =
+  "rounded-md border border-stone-300/70 bg-[#FAF9F6] p-4 text-stone-900 shadow-sm"
+// The chip variant on the paper: same rounded-full chip shape, with
+// paper-appropriate colors.
+const PAPER_CHIP =
+  "rounded-full bg-stone-900/10 px-2 py-0.5 text-xs font-medium text-stone-700"
+
+// The indent of a bill row by depth: depth-0 rows sit at the left
+// edge of the paper, each deeper level steps in further, so sub
+// lines read as subordinate to their parent line.
+function rowIndent(depth: number): string {
+  return `${0.75 + Math.max(depth, 0) * 1.25}rem`
+}
+
+// The card body once a month with data is loaded, presented as a
+// paper statement: the month caption with its markers, the itemized
+// bill table (one row per charge component exactly as the API
+// returns it, whatever the components are) with the visually
+// separated total row, and the assumptions in an expandable section
+// (the heat page's assumptions idiom behind a details toggle). All of
+// it sits on the light paper panel, so the bill reads like a printed
+// page inside the dark glass card.
 function BillBody({
   month,
   components,
@@ -83,59 +103,89 @@ function BillBody({
 }) {
   const table = billTable(components)
   return (
-    <div>
+    <div className={PAPER}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-stone-600">
           estimated total for {monthLabel(month)}
         </p>
-        {inProgress && <span className={CHIP}>in progress</span>}
-        {partialMonth && <span className={CHIP}>partial month</span>}
+        {inProgress && <span className={PAPER_CHIP}>in progress</span>}
+        {partialMonth && <span className={PAPER_CHIP}>partial month</span>}
       </div>
       <Table>
         <TableBody>
-          {table.lines.map((line) => (
-            <TableRow key={line.key}>
-              <TableCell
-                className={
-                  line.depth > 0
-                    ? "pl-6 text-muted-foreground"
-                    : "text-foreground"
-                }
+          {table.lines.map((line, index) => {
+            // A section subtotal: the row a component group pushes
+            // ahead of its own children, i.e. a line immediately
+            // followed by a deeper one. Distinct from plain line
+            // items, lighter than the closing total.
+            const subtotal =
+              index + 1 < table.lines.length &&
+              table.lines[index + 1].depth > line.depth
+            const sub = line.depth > 0
+            return (
+              <TableRow
+                key={line.key}
+                className={`border-stone-200/80 hover:bg-stone-900/5 ${
+                  subtotal ? "border-stone-400/70" : ""
+                }`}
               >
-                {line.label}
-              </TableCell>
-              <TableCell className="text-right text-muted-foreground tabular-nums">
-                {line.quantity ?? ""}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatBillEur(line.amountEur)}
-              </TableCell>
-            </TableRow>
-          ))}
+                <TableCell
+                  style={{ paddingLeft: rowIndent(line.depth) }}
+                  className={
+                    subtotal
+                      ? "font-medium text-stone-800"
+                      : sub
+                        ? "font-light text-stone-500"
+                        : "font-normal text-stone-900"
+                  }
+                >
+                  {line.label}
+                </TableCell>
+                <TableCell
+                  className={`text-right tabular-nums text-stone-500 ${
+                    sub && !subtotal ? "font-light" : ""
+                  }`}
+                >
+                  {line.quantity ?? ""}
+                </TableCell>
+                <TableCell
+                  className={`text-right tabular-nums ${
+                    subtotal
+                      ? "font-medium text-stone-800"
+                      : sub
+                        ? "font-light text-stone-500"
+                        : "text-stone-900"
+                  }`}
+                >
+                  {formatBillEur(line.amountEur)}
+                </TableCell>
+              </TableRow>
+            )
+          })}
         </TableBody>
-        <TableFooter className="border-t-2 bg-muted/60">
+        <TableFooter className="border-t-2 border-stone-900 bg-stone-900/5">
           <TableRow className="hover:bg-transparent">
-            <TableCell className="py-3 text-lg font-bold text-foreground">
+            <TableCell className="py-3 text-lg font-bold text-stone-900">
               Estimated total
             </TableCell>
             <TableCell className="py-3" />
-            <TableCell className="py-3 text-right text-lg font-bold tabular-nums text-foreground">
+            <TableCell className="py-3 text-right text-lg font-bold tabular-nums text-stone-900">
               {formatBillEur(table.totalEur)}
             </TableCell>
           </TableRow>
         </TableFooter>
       </Table>
       {table.hasUnknownPrice && (
-        <p className="mt-2 text-xs text-subtle-foreground">
+        <p className="mt-2 text-xs text-stone-500">
           Some hours or days had no known price; their volumes count but
           not their cost.
         </p>
       )}
-      <details className="mt-4 border-t pt-3">
-        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <details className="mt-4 border-t border-stone-200 pt-3">
+        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-stone-500">
           Assumptions in use
         </summary>
-        <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
+        <ul className="mt-1 space-y-1 text-xs text-stone-600">
           <li>{assumptions.tariff_composition}</li>
           <li>{assumptions.export_credit_hypothesis}</li>
           <li>
@@ -206,18 +256,27 @@ function EstimatedBillCard() {
     [setSearchParams],
   )
 
+  // The skeleton mirrors the loaded shape: the glass card header on
+  // top, then the light paper panel with its caption line, bill rows
+  // and total row, so the reveal swaps like for like without a layout
+  // shift. The skeleton bars inside the paper use a stone tone that
+  // reads on the light panel (cn merges it over bg-skeleton).
   const skeleton = (
     <Card className="min-h-64" aria-busy="true">
       <div className="grid auto-rows-min items-start gap-1 px-4">
         <Skeleton className="h-[24.75px] w-36" />
         <Skeleton className="h-5 w-72" />
       </div>
-      <CardContent className="space-y-1.5">
-        <Skeleton className="h-4 w-56" />
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => (
-          <Skeleton key={index} className="h-4 w-full" />
-        ))}
-        <Skeleton className="h-8 w-full" />
+      <CardContent>
+        <div className={PAPER}>
+          <Skeleton className="h-4 w-56 bg-stone-300/70" />
+          <div className="mt-3 space-y-1.5">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => (
+              <Skeleton key={index} className="h-4 w-full bg-stone-300/70" />
+            ))}
+          </div>
+          <Skeleton className="mt-2 h-8 w-full bg-stone-300/70" />
+        </div>
       </CardContent>
     </Card>
   )
