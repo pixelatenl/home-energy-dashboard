@@ -13,15 +13,29 @@ interface HouseFact {
   icon: LucideIcon
   label: string
   value: string
+  // Optional muted sub-row beneath the main row: one line of smaller
+  // muted text with the installation detail of the fact.
+  detail?: string
 }
 
-// The house's fixed facts, one definition-list row each: a small
-// device icon + muted label on the left, the regular-weight value on
-// the right.
+// The house's fixed installation facts, one definition-list row
+// each: a small device icon + muted label on the left, the
+// regular-weight value on the right. Facts with more detail carry a
+// sub-row; all values are fixed installation facts.
 const FACTS: HouseFact[] = [
-  { icon: Sun, label: "Solar", value: "8160 Wp" },
+  {
+    icon: Sun,
+    label: "Solar",
+    value: "8160 Wp",
+    detail: "21 panels, 12 east and 9 west",
+  },
   { icon: Battery, label: "Battery", value: "7.3 kWh Anker" },
-  { icon: Flame, label: "Heat pump", value: "Daikin hybrid" },
+  {
+    icon: Flame,
+    label: "Heat pump",
+    value: "Daikin Altherma hybrid (8 kW class, installed December 2023)",
+    detail: "Electrical draw 1.7 to 2.0 kW nominal, 18 A max (20 A fuse)",
+  },
   { icon: Plug, label: "Smart plugs", value: "Connected" },
   { icon: Calendar, label: "Data since", value: "10 October 2026" },
 ]
@@ -62,17 +76,24 @@ function ProfilePage() {
         <CardContent>
           <dl className="space-y-3">
             {FACTS.map((fact) => (
-              <div
-                key={fact.label}
-                className="flex items-baseline justify-between gap-4"
-              >
-                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <fact.icon className="size-4" aria-hidden="true" />
-                  {fact.label}
-                </dt>
-                <dd className="text-right text-sm text-foreground">
-                  {fact.value}
-                </dd>
+              <div key={fact.label}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <fact.icon className="size-4" aria-hidden="true" />
+                    {fact.label}
+                  </dt>
+                  <dd className="text-right text-sm text-foreground">
+                    {fact.value}
+                  </dd>
+                </div>
+                {/* The sub-row sits under the main row, aligned with
+                    the label text (icon width + gap), in the same
+                    smaller muted style for every fact. */}
+                {fact.detail != null && (
+                  <dd className="mt-0.5 pl-6 text-xs text-muted-foreground">
+                    {fact.detail}
+                  </dd>
+                )}
               </div>
             ))}
           </dl>
