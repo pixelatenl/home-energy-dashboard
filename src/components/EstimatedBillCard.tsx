@@ -26,7 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import type { ProfileBillAssumptions, ProfileBillComponents } from "@/lib/api"
-import { billTable, formatBillEur } from "@/lib/billLines"
+import { billAssumptionNotes, billTable, formatBillEur } from "@/lib/billLines"
 import {
   DEFAULT_DATA_START,
   decodeParams,
@@ -186,19 +186,9 @@ function BillBody({
           Assumptions in use
         </summary>
         <ul className="mt-1 space-y-1 text-xs text-stone-600">
-          <li>{assumptions.tariff_composition}</li>
-          <li>{assumptions.export_credit_hypothesis}</li>
-          <li>
-            Energy tax EUR {assumptions.energy_tax_eur_incl_vat}/kWh incl.
-            VAT ({assumptions.energy_tax_year}); Zonnebonus{" "}
-            {Math.round(assumptions.zonnebonus * 100)}%; gas correction
-            factor {assumptions.gas_correction_factor}.
-          </li>
-          <li>{assumptions.gas_correction_note}</li>
-          <li>{assumptions.fixed_costs_basis}</li>
-          <li>{assumptions.annual_energy_tax_true_up}</li>
-          <li>{assumptions.excluded}</li>
-          <li>{assumptions.data_completeness}</li>
+          {billAssumptionNotes(assumptions).map((note) => (
+            <li key={note}>{note}</li>
+          ))}
         </ul>
       </details>
     </div>

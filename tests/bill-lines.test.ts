@@ -39,7 +39,8 @@ function components(
       },
       total_eur: 83.68,
     },
-    // 50 + 20 + 83.68 - 42.05 - 4.21, as the server computes it.
+    // The all-in total as the server computes it; the model recomputes
+    // it from the resolved (commodity plus explicit tax) lines.
     total_eur: 107.42,
     ...overrides,
   };
@@ -78,17 +79,28 @@ describe("billTable: one row per charge component, in API order", () => {
     assert.equal(byLabel.get("Energy tax, electricity")?.quantity, null);
   });
 
-  it("renders the export credit incl. bonus as a negative amount", () => {
+  it("values the import and gas lines at the commodity, the tax booked once in explicit lines", () => {
     const byLabel = new Map(table.lines.map((line) => [line.label, line]));
+    // Import commodity: all-in 50.00 minus 123.456 kWh * EUR 0.11085 tax.
+    assert.equal(byLabel.get("Import")?.amountEur, 36.31);
+    // Gas commodity: all-in 20.00 minus 12.228 billed m3 * EUR 0.7268 tax.
+    assert.equal(byLabel.get("Gas")?.amountEur, 11.11);
+    // Export credit already excludes the tax server-side: unchanged.
     assert.equal(byLabel.get("Export credit incl. bonus")?.amountEur, -46.26);
-    assert.equal(byLabel.get("Import")?.amountEur, 50.0);
-    assert.equal(byLabel.get("Gas")?.amountEur, 20.0);
-    assert.equal(byLabel.get("Fixed costs")?.amountEur, 83.68);
-    // A negative leaf (the energy tax reduction) keeps its sign.
+    // Explicit tax lines from actual volumes: net 23.456 kWh * 0.11085,
+    // 12.228 billed m3 * 0.7268, and the fixed monthly reduction.
+    assert.equal(byLabel.get("Energy tax, electricity")?.amountEur, 2.6);
+    assert.equal(byLabel.get("Energy tax, gas")?.amountEur, 8.89);
     assert.equal(
       byLabel.get("Energy tax reduction, electricity")?.amountEur,
-      -52.42,
+      -52.41,
     );
+    // Supply and grid lines are unchanged; the fixed group total is
+    // recomputed from the resolved lines.
+    assert.equal(byLabel.get("Supply costs, electricity")?.amountEur, 6.24);
+    assert.equal(byLabel.get("Grid costs, electricity")?.amountEur, 39.68);
+    assert.equal(byLabel.get("Grid costs, gas")?.amountEur, 22.22);
+    assert.equal(byLabel.get("Fixed costs")?.amountEur, 33.46);
   });
 
   it("indents the fixed components under the fixed costs row", () => {
@@ -98,8 +110,15 @@ describe("billTable: one row per charge component, in API order", () => {
   });
 
   it("returns the total and no unknown-price flag by default", () => {
-    assert.equal(table.totalEur, 107.42);
+    assert.equal(table.totalEur, 34.62);
     assert.equal(table.hasUnknownPrice, false);
+  });
+
+  it("books the tax once: the top-level lines sum to the total", () => {
+    const topLevelSum = table.lines
+      .filter((line) => line.depth === 0)
+      .reduce((total, line) => total + line.amountEur, 0);
+    assert.equal(Math.round(topLevelSum * 100) / 100, table.totalEur);
   });
 
   it("collects any true unknown-price flag in the payload", () => {
