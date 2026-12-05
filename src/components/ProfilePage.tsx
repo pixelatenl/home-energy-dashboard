@@ -1,69 +1,86 @@
 import type { LucideIcon } from "lucide-react"
-import { Settings, SlidersHorizontal } from "lucide-react"
-import EstimatedBillCard from "@/components/EstimatedBillCard"
+import { Battery, Calendar, Flame, House, Plug, Sun } from "lucide-react"
 import PageLayout from "@/components/PageLayout"
 import PanelHeader from "@/components/PanelHeader"
+import ProfileNav from "@/components/ProfileNav"
 import { Card, CardContent } from "@/components/ui/card"
 
-// One placeholder section of the profile page.
-interface ProfileSection {
+// The small marker chip, the shared Chip class.
+const CHIP =
+  "rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-chip-foreground"
+
+interface HouseFact {
   icon: LucideIcon
-  title: string
-  description: string
-  note?: string
+  label: string
+  value: string
 }
 
-const CALIBRATION_SECTION: ProfileSection = {
-  icon: SlidersHorizontal,
-  title: "Calibration",
-  description:
-    "Compare the estimated bill against the real Zonneplan bill and calibrate the model.",
-  note: "First full calendar month of data is November 2026",
-}
+// The house's fixed facts, one definition-list row each: a small
+// device icon + muted label on the left, the regular-weight value on
+// the right.
+const FACTS: HouseFact[] = [
+  { icon: Sun, label: "Solar", value: "8160 Wp" },
+  { icon: Battery, label: "Battery", value: "7.3 kWh Anker" },
+  { icon: Flame, label: "Heat pump", value: "Daikin hybrid" },
+  { icon: Plug, label: "Smart plugs", value: "Connected" },
+  { icon: Calendar, label: "Data since", value: "10 October 2026" },
+]
 
-const SETTINGS_SECTION: ProfileSection = {
-  icon: Settings,
-  title: "Settings",
-  description: "Preferences and assumptions.",
-}
-
-// One stub card: the shared panel header (icon, title, muted
-// description of the intended content) over the placeholder body -
-// the "Coming soon" line in the usual subtle placeholder style, plus
-// an optional muted note on what is still missing.
-function PlaceholderCard({ section }: { section: ProfileSection }) {
-  return (
-    <Card>
-      <PanelHeader
-        icon={section.icon}
-        title={section.title}
-        description={section.description}
-      />
-      <CardContent>
-        <p className="text-sm text-subtle-foreground">Coming soon</p>
-        {section.note != null && (
-          <p className="mt-1 text-xs text-muted-foreground">{section.note}</p>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
-
-// The profile spoke: the estimated bill, the bill calibration and the
-// settings. The bill card is live (one month at a time, the current
-// month to date by default, the month picked in the card's dropdown
-// and kept in the URL) and leads the page; the other two are
-// placeholder cards for now. No period navigator: the bill card
-// carries its own month selector.
+// The /profile landing page: a designed, read-only house profile
+// summary. The hero photo box reserves its height up front, so
+// dropping public/house.jpg in later (as an <img src="/house.jpg">
+// with object-cover filling this same box, referenced by URL, not
+// bundled) causes no layout shift. The file is absent on purpose for
+// now, so a muted placeholder with a house icon and the caption
+// stands in. No editing or upload UI, no server calls.
 function ProfilePage() {
   return (
     <PageLayout
+      nav={<ProfileNav />}
       title="Profile"
-      subtitle="Your estimated bill, calibration and settings"
+      subtitle="Your house, estimated bill, calibration and settings"
     >
-      <EstimatedBillCard />
-      <PlaceholderCard section={CALIBRATION_SECTION} />
-      <PlaceholderCard section={SETTINGS_SECTION} />
+      <Card>
+        {/* The hero photo slot: fixed height, full card width, flush
+            against the card's rounded top corners (the Card's
+            overflow-hidden clips it). Negative margins cancel the
+            card's own padding so the block spans edge to edge, the
+            same flush look the Card's img:first-child rule gives a
+            real photo. */}
+        <div className="-mx-(--card-spacing) -mt-(--card-spacing) flex h-44 items-center justify-center bg-muted/40 sm:h-56">
+          <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+            <House className="size-8" aria-hidden="true" />
+            <p className="text-xs">Add public/house.jpg</p>
+          </div>
+        </div>
+        <PanelHeader
+          icon={House}
+          title="House profile"
+          chip={<span className={CHIP}>Read-only</span>}
+          description="The house this dashboard measures and how far its data history reaches."
+        />
+        <CardContent>
+          <dl className="space-y-3">
+            {FACTS.map((fact) => (
+              <div
+                key={fact.label}
+                className="flex items-baseline justify-between gap-4"
+              >
+                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <fact.icon className="size-4" aria-hidden="true" />
+                  {fact.label}
+                </dt>
+                <dd className="text-right text-sm text-foreground">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 text-xs text-muted-foreground">
+            First full calendar month of data is November 2026
+          </p>
+        </CardContent>
+      </Card>
     </PageLayout>
   )
 }

@@ -11,10 +11,11 @@ import { useModeSearch } from "@/lib/mode"
 // the far right), the tab row with a per-page toolbar on its right, the
 // content area and the site footer with the secondary links. The brand
 // logo always appears in the header - pages rarely pass their own
-// logo, so the slot only exists to override it. Pages pass their
-// content as children; the header and toolbar slots keep each page's
-// own controls (data-freshness stamp, insight pill, range selector,
-// debug buttons).
+// logo, so the slot only exists to override it. The tab row's nav
+// defaults to the hub's NavBar; an area (like Profile) passes its own
+// nav. Pages pass their content as children; the header and toolbar
+// slots keep each page's own controls (data-freshness stamp, insight
+// pill, range selector, debug buttons).
 function PageLayout({
   logo,
   title,
@@ -22,6 +23,7 @@ function PageLayout({
   headerNote,
   actions,
   toolbar,
+  nav,
   children,
 }: {
   logo?: ReactNode
@@ -30,6 +32,9 @@ function PageLayout({
   headerNote?: ReactNode
   actions?: ReactNode
   toolbar?: ReactNode
+  // The tab row's navigation: the hub's NavBar by default, an area
+  // nav (the profile area's ProfileNav) when passed.
+  nav?: ReactNode
   children: ReactNode
 }) {
   // Footer links carry the mode param so the global mode survives
@@ -72,7 +77,7 @@ function PageLayout({
 
       <div className="px-3 pt-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <NavBar />
+          {nav ?? <NavBar />}
           {toolbar != null && toolbar}
         </div>
       </div>
