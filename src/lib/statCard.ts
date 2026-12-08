@@ -8,6 +8,16 @@
 export const STAT_HEADLINE =
   "whitespace-nowrap text-[2.5rem] leading-snug tabular-nums md:text-[2rem] lg:text-[2.5rem]"
 
+// The stat cards' shared secondary scale (owner decision, 8 Dec
+// 2026): the emphasized figure directly beneath the headline - the
+// saved amount under the net cost, the grid in/out split under the
+// usage, the window average under the cheapest window. One
+// responsive size for every card, one step down from the headline:
+// clearly bigger than a sub-line, clearly smaller than the main
+// figure, so the hierarchy reads top-down at kiosk distance.
+export const STAT_SECONDARY =
+  "whitespace-nowrap text-[1.5rem] leading-snug tabular-nums md:text-[1.25rem] lg:text-[1.5rem]"
+
 // The stat cards' shared euro formatting: a null figure (unknown
 // price) reads the dash placeholder, never 0.
 export function formatEur(value: number | null): string {

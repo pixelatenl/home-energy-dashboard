@@ -8,26 +8,29 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { fetchHeatGas, type GasUsageData } from "@/lib/api"
 import { gasCardView } from "@/lib/gasCard"
 import { HUB_LINKS } from "@/lib/hubLinks"
-import { STAT_HEADLINE } from "@/lib/statCard"
+import { STAT_HEADLINE, STAT_SECONDARY } from "@/lib/statCard"
 import { todayInAmsterdam } from "@/lib/time"
 import { useDataRefreshListener, useRefetchOnWake } from "@/lib/useDataRefresh"
 
 // The card's tooltip: the figures' source plus the two data caveats
 // the endpoint's meta note and pricing rule carry.
 const GAS_TOOLTIP =
-  "Gas used for heating and hot water, from the gas counter via /api/heat/gas: the headline is today's volume in cubic meters, the cost line today's cost in euros, and the week and month lines the period totals so far. Data caveats: the gas day totals miss roughly the first half hour after midnight, and the cost uses the last known gas price when today's price has not been published yet."
+  "Gas used for heating and hot water, from the gas counter via /api/heat/gas: the headline is today's volume in cubic meters, the figure beneath it today's cost in euros, and the bottom line the week and month totals so far. Data caveats: the gas day totals miss roughly the first half hour after midnight, and the cost uses the last known gas price when today's price has not been published yet."
 
 // The hub's Gas/heating card, in the slot the solar forecast widget
 // vacated: a plain metric card in the StatsHeader composition, with
-// the fixed title, headline and two sub-lines, the shared skeleton
-// reveal, the card-link to the Heat tab and the corner info tooltip.
+// the fixed title, headline, the emphasized cost figure beneath the
+// headline and the sub-lines, the shared skeleton reveal, the
+// card-link to the Heat tab and the corner info tooltip.
 // The data is the existing /api/heat/gas endpoint, fetched three
 // times in parallel (period=day, week and month, all anchored on
 // today's local date key); each request fails soft independently, so
 // a failed period reads as a dash and never disturbs the others. The
-// headline is today's m3, the first sub-line today's cost (a dash on
-// an unknown price, never 0), the second the week and month totals,
-// in the StatsHeader cards' sub-line wording.
+// headline is today's m3; directly beneath it (owner decision,
+// 8 Dec 2026) today's cost on the shared secondary scale in the
+// neutral foreground (a dash on an unknown price, never 0); the
+// single sub-line carries the week and month totals, in the
+// StatsHeader cards' sub-line wording.
 function GasTodayCard() {
   // The anchor follows the clock: a kiosk crossing midnight
   // re-renders into the new day's anchor on its next data refresh.
@@ -102,13 +105,17 @@ function GasTodayCard() {
             {/* The headline stays in the neutral foreground in every
               state: placeholder and normal alike. */}
             <CardTitle className={STAT_HEADLINE}>{view.headlineM3}</CardTitle>
-          </div>
-          <div className="flex flex-col gap-1">
-            {/* Today's cost, always present: the euro figure, or a
-              muted dash when the price is unknown. */}
-            <p className="text-xs text-muted-foreground tabular-nums">
+            {/* Today's cost, directly beneath the main number (owner
+              decision, 8 Dec 2026): emphasized on the shared
+              secondary scale, in the neutral foreground - a plain
+              expenditure, so no accent color. Always present: the
+              euro figure, or a muted dash when the price is
+              unknown, never a fabricated 0. */}
+            <p className={`${STAT_SECONDARY} text-foreground`}>
               Cost today {view.costLabel}
             </p>
+          </div>
+          <div className="flex flex-col gap-1">
             <p className="text-xs text-muted-foreground tabular-nums">
               This week {view.weekM3} &middot; This month {view.monthM3}
             </p>

@@ -6,7 +6,8 @@ import LiveUsageCard from "@/components/LiveUsageCard"
 import MonologueCard from "@/components/MonologueCard"
 import PageLayout from "@/components/PageLayout"
 import PricesWidget from "@/components/PricesWidget"
-import SavedEarnedCard from "@/components/SavedEarnedCard"
+import CostTodayCard from "@/components/SavedEarnedCard"
+import CheapestWindowCard from "@/components/CheapestWindowCard"
 import StatsHeader from "@/components/StatsHeader"
 import { TodayBatteryCard, TodaySolarCard } from "@/components/TodayCharts"
 import {
@@ -24,13 +25,14 @@ import { triggerDataRefresh, useRefetchOnWake } from "@/lib/useDataRefresh"
 // widget tree - each widget re-renders when its own data slice
 // changes, which its own hooks already drive.
 const MemoLiveUsageCard = memo(LiveUsageCard)
-const MemoSavedEarnedCard = memo(SavedEarnedCard)
+const MemoCostTodayCard = memo(CostTodayCard)
 const MemoStatsHeader = memo(StatsHeader)
 const MemoGasTodayCard = memo(GasTodayCard)
 const MemoTodaySolarCard = memo(TodaySolarCard)
 const MemoBatteryStatusWidget = memo(BatteryStatusWidget)
 const MemoTodayBatteryCard = memo(TodayBatteryCard)
 const MemoPricesWidget = memo(PricesWidget)
+const MemoCheapestWindowCard = memo(CheapestWindowCard)
 
 // The advisor card's props are the page's insight state, so it gets a
 // content comparison: an identical monologue payload (same sections,
@@ -158,16 +160,19 @@ function TodayPage() {
       {/* The stats grid spans the full page width: four cards per
           row, every cell the same height, two rows - Live power (the
           breathing circle combining the live draw with the renewable
-          grid share) leading, then Saved and earned, From the grid,
-          Electricity usage, Gas/heating, Solar today, Battery status,
+          grid share) leading, then Cost today, Electricity usage (the
+          combined card carrying the grid in/out figures as a
+          sub-line, owner decision 8 Dec 2026), Cheapest window,
+          Gas/heating, Solar today, Battery status,
           Battery today. All eight slots fill. The layout steps with
           the viewport: phones stack one card per row, tablets from
           768px take two per row (four rows), and from 1024px the
           four by two grid returns. */}
       <div className="grid grid-cols-1 gap-4 md:auto-rows-fr md:grid-cols-2 lg:grid-cols-4">
         <MemoLiveUsageCard />
-        <MemoSavedEarnedCard />
+        <MemoCostTodayCard />
         <MemoStatsHeader />
+        <MemoCheapestWindowCard />
         <MemoGasTodayCard />
         <MemoTodaySolarCard />
         <MemoBatteryStatusWidget />
