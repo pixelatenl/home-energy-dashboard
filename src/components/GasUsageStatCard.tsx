@@ -15,7 +15,7 @@ import { gasStatFigures, gasWindowEmpty } from "@/lib/usageGas";
 // midnight half hour missing from day totals, and the last-known-
 // price fallback for the cost.
 const GAS_TOOLTIP =
-  "Gas/heating: gas used for heating and hot water, from the gas counter via /api/heat/gas. Data caveats: the gas day totals miss roughly the first half hour after midnight, and the cost uses the last known gas price when the period\u2019s price rows are missing.";
+  "Gas used for heating and hot water. Note: the day total misses roughly the first half hour after midnight, and the cost uses the last known gas price until this period's is published.";
 
 // The Usage summary strip's Gas/heating stat card (docs/spec.md
 // section 7.1), slotted after Saved and earned and before the Self

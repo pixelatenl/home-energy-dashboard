@@ -21,7 +21,7 @@ import { useSummary } from "@/lib/useSummary";
 
 // The card's tooltip: what the house outline shows and how it moves.
 const LIVE_TOOLTIP =
-  "The household's live net grid draw (import minus export) from the meter, polled every 20 seconds, alternating every 4 seconds with the renewable share of the grid's current power mix. While the home exports - net export above the 25 W deadband - the figure reads the export magnitude with an Exporting caption, so battery selling never reads as no usage. A pulse travels along the house outline, faster as the flow rises, reversed while exporting, and rests on the empty outline at zero draw; its color follows the grid's renewable share. A dimmed figure with a dot is an honest reading more than a minute old.";
+  "Live net grid draw, import minus export, refreshed every 20 seconds, alternating with the grid's renewable share. While exporting, the figure reads the export magnitude. A dimmed figure with a dot is a reading more than a minute old.";
 
 // The alternation cadence: the card's headline swaps between the
 // live draw and the renewable share every 4 seconds, sequenced as a

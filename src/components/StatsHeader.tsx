@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { House } from "lucide-react";
 import InfoTooltip from "@/components/InfoTooltip";
 import SkeletonReveal from "@/components/SkeletonReveal";
@@ -6,7 +7,10 @@ import StatCardSkeleton from "@/components/StatCardSkeleton";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { HUB_LINKS } from "@/lib/hubLinks";
 import { formatEur, STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard";
+import { todayInAmsterdam } from "@/lib/time";
 import { useSummary } from "@/lib/useSummary";
+import { useUsageBreakdown } from "@/lib/useUsageBreakdown";
+import { netFigures } from "@/lib/usageNet";
 
 function formatKwh(value: number | null): string {
   return value === null ? "\u2014" : `${value.toFixed(1)} kWh`;
@@ -19,13 +23,16 @@ const PLACEHOLDER = "\u2014";
 // charged the battery counts as self-consumption today, but as
 // electricity usage only on the day the battery discharges it.
 const USAGE_TOOLTIP =
-  "Electricity usage today: everything the home consumed on electricity - grid import plus solar used directly plus battery discharge, minus export. Energy that charged the battery today is not counted here; it counts on the day the battery discharges it. Directly beneath it, the cost of what the home took from the grid today (the hourly-priced gross import cost, never netted against feed-in), then today's gross exchange with the grid: imported and exported kWh, both at the meter. The first sub-line states the battery balance: today's net-stored energy is excluded once it is large enough to notice, otherwise the line reads the balance as included. The self-consumption share lives in the Solar today card.";
+  "Electricity usage today: grid import plus solar used directly plus battery discharge, minus export. Energy that charged the battery today counts on the day it discharges. Beneath it: the net electricity cost, import minus feed-in credit, which with gas sums to the Total cost today card.";
 
 // The combined electricity card (owner decision, 8 Dec 2026): the
 // former "From the grid" and "Electricity usage" cards merged into
 // one, freeing a stats slot. The headline is the household's
-// electricity consumption today; directly beneath it, the gross grid
-// import cost on the shared muted sub-figure scale (the same size as
+// electricity consumption today; directly beneath it, the net
+// electricity cost (import cost minus feed-in credit, the share that
+// with the Gas/heating card's cost sums to the Total cost today
+// headline, owner decision 12 Dec 2026) on the shared muted
+// sub-figure scale (the same size as
 // the Gas/heating card's cost line), then the grid's gross in/out
 // split as a muted sub-line; the battery balance and the week and
 // month usage references sit in the sub-lines. The same fixed
@@ -39,6 +46,22 @@ const USAGE_TOOLTIP =
 function StatsHeader() {
   const { summary, status } = useSummary();
 
+  // Today's net electricity cost comes from the same usage breakdown
+  // endpoint and the same netFigures derivation the Total cost today
+  // card headlines, anchored to the clock the same way: a kiosk
+  // crossing midnight re-anchors on its next data refresh. The two
+  // cards then agree by construction - this line plus the Gas/
+  // heating card's cost is the Total cost today headline.
+  const dateKey = todayInAmsterdam();
+  const anchor = useMemo(
+    () => ({ period: "day" as const, date: dateKey }),
+    [dateKey],
+  );
+  const { data: breakdown, status: breakdownStatus } =
+    useUsageBreakdown(anchor);
+  const netCostEur =
+    breakdown === null ? null : netFigures(breakdown).netCostEur;
+
   const usageToday = summary?.today.total_usage_kwh ?? null;
 
   // Net energy the battery absorbed today: charged minus discharged.
@@ -50,10 +73,13 @@ function StatsHeader() {
       : (summary.today.battery_charged_kwh ?? 0) -
         (summary.today.battery_discharged_kwh ?? 0);
 
-  // Both headline and sub-lines share one summary load, so the
-  // reveal shares one phase; the skeleton keeps the real card chrome
-  // with placeholder lines in the metric composition.
-  const loading = status === "loading";
+  // Both headline and sub-lines share one reveal, so the skeleton
+  // covers whichever of the two loads is still on its first fetch;
+  // afterwards the net cost line reads a muted dash until the price
+  // rows exist.
+  const loading =
+    status === "loading" ||
+    (breakdownStatus === "loading" && breakdown === null);
 
   return (
     <SkeletonReveal loading={loading} skeleton={<StatCardSkeleton />}>
@@ -89,14 +115,19 @@ function StatsHeader() {
             <CardTitle className={STAT_HEADLINE}>
               {formatKwh(usageToday)}
             </CardTitle>
-            {/* The cost of what the home took from the grid today -
-              the hourly-priced gross import cost, never netted against
-              feed-in. On the shared muted sub-figure scale, the same
-              size as the Gas/heating card's cost line; a muted dash
-              until the price rows exist. */}
+            {/* Today's net electricity cost, directly beneath the
+              headline (owner decision, 12 Dec 2026): the hourly-
+              priced import cost minus the feed-in credit, the same
+              electricity share the Total cost today card headlines,
+              so this line plus the Gas/heating card's cost sums to
+              that headline - the cards reconcile without hidden
+              arithmetic. Negative on a net-export day, an honest
+              earning rather than a fabricated zero. On the shared
+              muted sub-figure scale, the same size as the Gas/
+              heating card's cost line; a muted dash until the price
+              rows exist. */}
             <p className={STAT_SUBFIGURE}>
-              Grid import cost{" "}
-              {formatEur(summary === null ? null : summary.today.cost_eur)}
+              Electricity cost today {formatEur(netCostEur)}
             </p>
             {/* The grid's gross in/out split, directly beneath the
               cost (owner decision, 8 Dec 2026): both figures as a

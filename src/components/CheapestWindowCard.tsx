@@ -27,7 +27,7 @@ const HOUR_MS = 3_600_000;
 
 // The card's tooltip: the headline's meaning and its fallback rule.
 const WINDOW_TOOLTIP =
-  "Cheapest window left today: the run of consecutive hours from now until midnight with the lowest average hourly price (3 hours when they still fit, otherwise the best shorter run). The average is the window's own average price; the sub-lines state it, today's average, and the price you pay right now. Tomorrow's (often cheaper) hours are deliberately excluded - the prices widget and the advisory carry tomorrow.";
+  "The cheapest run of consecutive hours left today, up to three, by average price. Tomorrow's hours are deliberately excluded; the prices widget carries tomorrow.";
 
 interface TodayWindow {
   // The window's wall-clock range, e.g. "13:00-16:00".

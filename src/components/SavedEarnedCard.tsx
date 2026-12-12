@@ -57,7 +57,7 @@ export function costSplit(
 // paid, plus the same saved figure the Usage panel's period summary
 // shows, for today.
 const COST_TOOLTIP =
-  "Total usage cost today: the net grid electricity cost actually paid - import cost minus the feed-in credit, negative when the feed-in earned more than the import cost - plus today's gas cost, priced per the gas meter's tariff (the last known gas price when today's has not been published). Fixed costs (grid fees, delivery fees, the energy tax reduction) are excluded; the tax per unit is inside the tariffs. When the gas price is unknown the headline covers electricity only. The bar and the percentage line beneath split the money actually paid out - the gross grid import cost versus the gas cost, both before the feed-in credit - so a proportion always has two positive amounts. The saved figure is electricity only: what self-supplied solar and battery power plus the feed-in credit are worth versus importing everything.";
+  "Net grid electricity cost, import minus the feed-in credit, plus today's gas cost. Fixed network fees are excluded. The bar splits the money actually paid out: gross grid import versus gas. Saved is electricity only: what self-supplied solar and battery power plus the feed-in credit are worth versus importing everything.";
 
 // The total-cost headline text: a dash without price data, the
 // euro amount otherwise, so an earning (net-export) day honestly

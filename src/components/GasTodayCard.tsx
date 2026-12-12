@@ -15,7 +15,7 @@ import { useDataRefreshListener, useRefetchOnWake } from "@/lib/useDataRefresh"
 // The card's tooltip: the figures' source plus the two data caveats
 // the endpoint's meta note and pricing rule carry.
 const GAS_TOOLTIP =
-  "Gas used for heating and hot water, from the gas counter via /api/heat/gas: the headline is today's volume in cubic meters, the figure beneath it today's cost in euros, and the bottom line the week and month totals so far. Data caveats: the gas day totals miss roughly the first half hour after midnight, and the cost uses the last known gas price when today's price has not been published yet."
+  "Gas used for heating and hot water. Note: the day total misses roughly the first half hour after midnight, and the cost uses the last known gas price until today's is published."
 
 // The hub's Gas/heating card, in the slot the solar forecast widget
 // vacated: a plain metric card in the StatsHeader composition, with
