@@ -18,6 +18,13 @@ export const STAT_HEADLINE =
 export const STAT_SECONDARY =
   "whitespace-nowrap text-[1.5rem] leading-snug tabular-nums md:text-[1.25rem] lg:text-[1.5rem]"
 
+// The stat cards' shared muted sub-figure scale: for secondary lines
+// whose wording is long enough to overflow a narrow cell ("11.7 kWh
+// in, 0.2 kWh out"), one step below the secondary scale and in the
+// muted foreground instead of the neutral one.
+export const STAT_SUBFIGURE =
+  "whitespace-nowrap text-lg leading-snug tabular-nums text-muted-foreground md:text-base lg:text-lg"
+
 // The stat cards' shared euro formatting: a null figure (unknown
 // price) reads the dash placeholder, never 0.
 export function formatEur(value: number | null): string {

@@ -5,7 +5,7 @@ import StatCardLink from "@/components/StatCardLink";
 import StatCardSkeleton from "@/components/StatCardSkeleton";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { HUB_LINKS } from "@/lib/hubLinks";
-import { STAT_HEADLINE, STAT_SECONDARY } from "@/lib/statCard";
+import { STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard";
 import { useSummary } from "@/lib/useSummary";
 
 function formatKwh(value: number | null): string {
@@ -89,11 +89,12 @@ function StatsHeader() {
               {formatKwh(usageToday)}
             </CardTitle>
             {/* The grid's gross in/out split, directly beneath the
-              main number (owner decision, 8 Dec 2026): both
-              figures emphasized on the shared secondary scale, in
-              the neutral foreground, always present - a muted dash
+              main number (owner decision, 8 Dec 2026): both figures on
+              the shared muted sub-figure scale - one step smaller than
+              the secondary scale so the wording fits a narrow cell,
+              in the muted foreground. Always present - a muted dash
               per figure before the first data. */}
-            <p className={`${STAT_SECONDARY} text-foreground`}>
+            <p className={STAT_SUBFIGURE}>
               {summary === null
                 ? `${PLACEHOLDER} in, ${PLACEHOLDER} out`
                 : `${summary.today.import_kwh.toFixed(1)} kWh in, ${summary.today.export_kwh.toFixed(1)} kWh out`}

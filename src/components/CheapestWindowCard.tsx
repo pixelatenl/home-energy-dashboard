@@ -7,7 +7,7 @@ import StatCardSkeleton from "@/components/StatCardSkeleton";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { fetchPrices, type PriceHour } from "@/lib/api";
 import { HUB_LINKS } from "@/lib/hubLinks";
-import { STAT_HEADLINE, STAT_SECONDARY } from "@/lib/statCard";
+import { STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard";
 import {
   localDateOf,
   localTimeOf,
@@ -213,11 +213,12 @@ function CheapestWindowCard() {
             {/* The window's own average price, directly beneath the
               range (owner decision, 8 Dec 2026): the average across
               the hours inside the window, NOT today's average.
-              Emphasized on the shared secondary scale, in the
-              neutral foreground - only the range leads the card,
-              and the window's size rides along for late-day
+              On the shared muted sub-figure scale - one step smaller
+              than the secondary scale so the wording fits a narrow
+              cell, in the muted foreground; only the range leads the
+              card, and the window's size rides along for late-day
               fallback windows. A muted dash before the first data. */}
-            <p className={`${STAT_SECONDARY} text-foreground`}>
+            <p className={STAT_SUBFIGURE}>
               {summary === null || cheapest === null
                 ? PLACEHOLDER
                 : `Avg \u20ac${cheapest.average.toFixed(2)}/kWh over ${cheapest.hours} h`}

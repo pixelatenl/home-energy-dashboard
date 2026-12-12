@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { fetchHeatGas, type GasUsageData } from "@/lib/api"
 import { gasCardView } from "@/lib/gasCard"
 import { HUB_LINKS } from "@/lib/hubLinks"
-import { STAT_HEADLINE, STAT_SECONDARY } from "@/lib/statCard"
+import { STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard"
 import { todayInAmsterdam } from "@/lib/time"
 import { useDataRefreshListener, useRefetchOnWake } from "@/lib/useDataRefresh"
 
@@ -27,8 +27,8 @@ const GAS_TOOLTIP =
 // today's local date key); each request fails soft independently, so
 // a failed period reads as a dash and never disturbs the others. The
 // headline is today's m3; directly beneath it (owner decision,
-// 8 Dec 2026) today's cost on the shared secondary scale in the
-// neutral foreground (a dash on an unknown price, never 0); the
+// 8 Dec 2026) today's cost on the shared muted sub-figure scale
+// (a dash on an unknown price, never 0); the
 // single sub-line carries the week and month totals, in the
 // StatsHeader cards' sub-line wording.
 function GasTodayCard() {
@@ -106,12 +106,13 @@ function GasTodayCard() {
               state: placeholder and normal alike. */}
             <CardTitle className={STAT_HEADLINE}>{view.headlineM3}</CardTitle>
             {/* Today's cost, directly beneath the main number (owner
-              decision, 8 Dec 2026): emphasized on the shared
-              secondary scale, in the neutral foreground - a plain
-              expenditure, so no accent color. Always present: the
-              euro figure, or a muted dash when the price is
+              decision, 8 Dec 2026): on the shared muted sub-figure
+              scale - one step smaller than the secondary scale so the
+              wording fits a narrow cell, in the muted foreground; a
+              plain expenditure, so no accent color. Always present:
+              the euro figure, or a muted dash when the price is
               unknown, never a fabricated 0. */}
-            <p className={`${STAT_SECONDARY} text-foreground`}>
+            <p className={STAT_SUBFIGURE}>
               Cost today {view.costLabel}
             </p>
           </div>

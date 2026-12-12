@@ -162,8 +162,8 @@ function TodayPage() {
           breathing circle combining the live draw with the renewable
           grid share) leading, then Cost today, Electricity usage (the
           combined card carrying the grid in/out figures as a
-          sub-line, owner decision 8 Dec 2026), Cheapest window,
-          Gas/heating, Solar today, Battery status,
+          sub-line, owner decision 8 Dec 2026), Gas/heating,
+          Cheapest window, Solar today, Battery status,
           Battery today. All eight slots fill. The layout steps with
           the viewport: phones stack one card per row, tablets from
           768px take two per row (four rows), and from 1024px the
@@ -172,8 +172,8 @@ function TodayPage() {
         <MemoLiveUsageCard />
         <MemoCostTodayCard />
         <MemoStatsHeader />
-        <MemoCheapestWindowCard />
         <MemoGasTodayCard />
+        <MemoCheapestWindowCard />
         <MemoTodaySolarCard />
         <MemoBatteryStatusWidget />
         <MemoTodayBatteryCard />
