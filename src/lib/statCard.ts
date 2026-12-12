@@ -25,6 +25,16 @@ export const STAT_SECONDARY =
 export const STAT_SUBFIGURE =
   "whitespace-nowrap text-lg leading-snug tabular-nums text-muted-foreground md:text-base lg:text-lg"
 
+// The wrapping sibling of STAT_SUBFIGURE (owner decision, 12 Dec
+// 2026): the same muted scale for a secondary line whose wording
+// carries words around the figure ("€67.79 if all imported", "from
+// 10.6 kWh self-supplied plus feed-in"). The Usage summary's five-
+// column cluster is narrower than the hub's four, so nowrap would
+// clip those lines at the card's edge; wrapping keeps the figure
+// and its label inside the cell.
+export const STAT_SUBFIGURE_WRAP =
+  "text-lg leading-snug tabular-nums text-muted-foreground md:text-base lg:text-lg"
+
 // The stat cards' shared euro formatting: a null figure (unknown
 // price) reads the dash placeholder, never 0.
 export function formatEur(value: number | null): string {

@@ -8,7 +8,16 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UsageBreakdown } from "@/lib/api";
 import type { Mode } from "@/lib/mode";
 import { periodWord, type Period } from "@/lib/period";
-import { formatEur, signedEur, signedKwh, STAT_HEADLINE } from "@/lib/statCard";
+import {
+  formatEur,
+  signedEur,
+  signedKwh,
+  STAT_HEADLINE,
+  STAT_SUBFIGURE,
+  STAT_SUBFIGURE_WRAP,
+} from "@/lib/statCard";
+import { knownGasCost } from "@/lib/gasCard";
+import { useHeatGas } from "@/lib/useHeatGas";
 import { todayInAmsterdam } from "@/lib/time";
 import { hasNoSavings, netFigures, savedHeadline } from "@/lib/usageNet";
 
@@ -43,8 +52,11 @@ interface UsageSummaryStatsProps {
 // The period summary's four stats (docs/spec.md section 7.1) plus the
 // aside's Self usage card as one cluster of stat cards in the hub stat
 // cards' composition: muted icon and title row with the shared
-// responsive headline scale at the top, then exactly two sub-lines at
-// the bottom spread across the cell - electricity usage (the usage
+// responsive headline scale at the top, then the mode-dependent
+// secondary figure on the shared muted sub-figure scale with the
+// reference lines at the bottom spread across the cell (owner
+// decision, 12 Dec 2026, the same hierarchy as the hub cards; the
+// Net grid card additionally carries the combined with-gas total) - electricity usage (the usage
 // costed as if all of it were imported at the dynamic hourly price),
 // the net grid, saved and earned with the self-supplied kWh, and
 // Gas/heating from the gas endpoint - so the two carriers never share
@@ -69,6 +81,18 @@ function UsageSummaryStats({
 }: UsageSummaryStatsProps) {
   const energyFirst = mode === "energy";
   const net = data === null ? null : netFigures(data);
+  // The period's gas cost, joined for the Net grid card's combined
+  // total line (owner decision, 12 Dec 2026): the same fail-soft
+  // gas fetch the Gas/heating card uses, so the total matches that
+  // card's cost by construction. Null when the gas price or the
+  // electricity price is unknown - the line then reads a dash,
+  // never a partial total.
+  const gas = useHeatGas(period.kind, period.date);
+  const gasCostEur = knownGasCost(gas.data?.totals ?? null);
+  const totalWithGas =
+    net !== null && net.netCostEur !== null && gasCostEur !== null
+      ? net.netCostEur + gasCostEur
+      : null;
   // The no-savings period, zero included: the "Saved and earned"
   // headline is words, not a figure (savedHeadline holds the text
   // rule; this drives the muted-text style).
@@ -152,9 +176,20 @@ function UsageSummaryStats({
                 </CardTitle>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-xs text-muted-foreground tabular-nums">
+                {/* The mode-dependent secondary figure on the shared
+                  muted sub-figure scale (owner decision, 12 Dec
+                  2026), the same hierarchy as the hub cards: the
+                  wrap variant, because the energy-mode cost line
+                  carries the "if all imported" label. The cost is
+                  the hypothetical all-imported cost (the card's
+                  definition, section 7.1), explicitly labelled so it
+                  reconciles with the Net grid card's actual cost
+                  instead of reading as a contradiction. */}
+                <p className={STAT_SUBFIGURE_WRAP}>
                   {energyFirst
-                    ? formatEur(data.total.cost_eur)
+                    ? data.total.cost_eur === null
+                      ? "\u2014"
+                      : `${formatEur(data.total.cost_eur)} if all imported`
                     : formatKwh(data.total.kwh)}
                 </p>
                 <p className="text-xs text-muted-foreground tabular-nums">
@@ -184,7 +219,7 @@ function UsageSummaryStats({
                 </CardTitle>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-xs text-muted-foreground tabular-nums">
+                <p className={STAT_SUBFIGURE}>
                   {energyFirst
                     ? netEurLabel(net.netCostEur)
                     : netKwhLabel(net.netKwh)}
@@ -192,6 +227,19 @@ function UsageSummaryStats({
                 <p className="text-xs text-muted-foreground tabular-nums">
                   import {formatKwh(data.grid_import_kwh)} &middot; export{" "}
                   {formatKwh(data.grid_export_kwh)}
+                </p>
+                {/* The combined total, the same definition the hub's
+                  Total cost today card headlines (owner decision, 12
+                  Dec 2026): net grid electricity cost plus gas, so
+                  the reconciliation the Now page shows survives the
+                  click-through. A dash when either price is unknown,
+                  never a partial total. */}
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  with gas{" "}
+                  {totalWithGas === null
+                    ? "\u2014"
+                    : `€${totalWithGas.toFixed(2)}`}{" "}
+                  total
                 </p>
               </div>
             </CardHeader>
@@ -225,7 +273,7 @@ function UsageSummaryStats({
                 </CardTitle>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-xs text-muted-foreground tabular-nums">
+                <p className={STAT_SUBFIGURE_WRAP}>
                   from {formatKwh(net.selfSuppliedKwh)} self-supplied plus
                   feed-in
                 </p>

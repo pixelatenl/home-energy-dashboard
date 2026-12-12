@@ -263,14 +263,16 @@ export function encodePeriod(period: Period): {
 }
 
 // Decodes URL params back into a period. Invalid or missing values
-// normalise: an unknown period kind falls back to "week" (the pages'
-// default view), an invalid or missing date falls back to the current
+// normalise: an unknown period kind falls back to "day" (owner
+// decision, 12 Dec 2026: arriving from the Now hub - a card link or
+// the nav tab - always lands on today, never a stale week default),
+// an invalid or missing date falls back to the current
 // day. Valid parts are kept.
 export function decodeParams(params: URLSearchParams, now: Date = new Date()): Period {
   const rawKind = params.get("period")
   const kind = PERIOD_KINDS.includes(rawKind as PeriodKind)
     ? (rawKind as PeriodKind)
-    : "week"
+    : "day"
   const rawDate = params.get("date")
   const date = rawDate !== null && isValidDay(rawDate) ? rawDate : todayString(now)
   return { kind, date }
@@ -278,8 +280,8 @@ export function decodeParams(params: URLSearchParams, now: Date = new Date()): P
 
 // The "today" period: the day period is the app's "today" view (the
 // navigator's Day segment, the goToday target). The hub's stat cards
-// preset it so a card always opens its tab on today, never the
-// pages' week default.
+// preset it so a card always opens its tab on today; the decode
+// fallback lands there too.
 export const TODAY_PERIOD: PeriodKind = "day"
 
 // The URL a hub stat card links to: the tab's path with the "today"

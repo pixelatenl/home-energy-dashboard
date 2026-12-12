@@ -6,7 +6,7 @@ import StatCardSkeleton from "@/components/StatCardSkeleton";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Mode } from "@/lib/mode";
 import { stepPeriod, type Period } from "@/lib/period";
-import { STAT_HEADLINE } from "@/lib/statCard";
+import { STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard";
 import { useHeatGas } from "@/lib/useHeatGas";
 import { gasStatFigures, gasWindowEmpty } from "@/lib/usageGas";
 
@@ -61,9 +61,11 @@ function GasUsageStatCard({ period, mode }: { period: Period; mode: Mode }) {
               <CardTitle className={STAT_HEADLINE}>{figures.headline}</CardTitle>
             </div>
             <div className="flex flex-col gap-1">
-              <p className="text-xs text-muted-foreground tabular-nums">
-                {figures.secondary}
-              </p>
+              {/* The mode-dependent secondary figure on the shared
+                muted sub-figure scale (owner decision, 12 Dec 2026),
+                the same hierarchy as the hub cards; the figure is
+                compact, so the nowrap scale fits. */}
+              <p className={STAT_SUBFIGURE}>{figures.secondary}</p>
               <p className="text-xs text-muted-foreground tabular-nums">
                 vs previous {figures.deltaM3} &middot; {figures.deltaCost}
               </p>
