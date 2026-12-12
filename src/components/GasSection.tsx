@@ -245,8 +245,8 @@ function GasSection({
       <Card>
         <PanelHeader
           icon={Flame}
-          title="Gas"
-          description="Gas use and cost for the period"
+          title="Gas boiler"
+          description="Metered gas use and cost for the period"
         />
         <CardContent>
           {/* The totals as the period-summary stat row: small muted
