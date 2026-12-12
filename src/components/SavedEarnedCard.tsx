@@ -69,7 +69,7 @@ export function totalCostHeadline(totalCostEur: number | null): string {
   return `\u20ac${totalCostEur.toFixed(2)}`;
 }
 
-// The stats hub's "Cost today" card (owner decision, 8 Dec 2026):
+// The stats hub's "Total cost today" card (owner decision, 8 Dec 2026):
 // the former "Saved and earned" card reworked to headline the total
 // usage cost actually paid today - the net grid electricity cost
 // (import cost minus feed-in credit) plus today's gas cost (owner
@@ -153,7 +153,7 @@ function CostTodayCard() {
         {/* The whole card opens today in the Usage tab. */}
         <StatCardLink
           to={HUB_LINKS.savedEarned}
-          label="Cost today: open today in the Usage tab"
+          label="Total cost today: open today in the Usage tab"
         />
         <div className="absolute right-3 top-3 z-20">
           <InfoTooltip text={COST_TOOLTIP} />
@@ -166,7 +166,7 @@ function CostTodayCard() {
           <div className="flex flex-col gap-1">
             <CardTitle className="flex items-center gap-1.5 text-title-foreground">
               <Wallet className="size-5 shrink-0" aria-hidden="true" />
-              Cost today
+              Total cost today
             </CardTitle>
             {/* The headline is the total usage cost actually paid
               today: net grid electricity cost plus gas cost,

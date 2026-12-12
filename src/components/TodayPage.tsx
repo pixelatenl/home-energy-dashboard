@@ -160,7 +160,7 @@ function TodayPage() {
       {/* The stats grid spans the full page width: four cards per
           row, every cell the same height, two rows - Live power (the
           breathing circle combining the live draw with the renewable
-          grid share) leading, then Cost today, Electricity usage (the
+          grid share) leading, then Total cost today, Electricity usage (the
           combined card carrying the grid in/out figures as a
           sub-line, owner decision 8 Dec 2026), Gas/heating,
           Cheapest window, Solar today, Battery status,

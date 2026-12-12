@@ -5,7 +5,7 @@ import StatCardLink from "@/components/StatCardLink";
 import StatCardSkeleton from "@/components/StatCardSkeleton";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { HUB_LINKS } from "@/lib/hubLinks";
-import { STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard";
+import { formatEur, STAT_HEADLINE, STAT_SUBFIGURE } from "@/lib/statCard";
 import { useSummary } from "@/lib/useSummary";
 
 function formatKwh(value: number | null): string {
@@ -19,14 +19,15 @@ const PLACEHOLDER = "\u2014";
 // charged the battery counts as self-consumption today, but as
 // electricity usage only on the day the battery discharges it.
 const USAGE_TOOLTIP =
-  "Electricity usage today: everything the home consumed on electricity - grid import plus solar used directly plus battery discharge, minus export. Energy that charged the battery today is not counted here; it counts on the day the battery discharges it. The figure beneath it is today's gross exchange with the grid: imported and exported kWh, both at the meter. The first sub-line states the battery balance: today's net-stored energy is excluded once it is large enough to notice, otherwise the line reads the balance as included. The self-consumption share lives in the Solar today card.";
+  "Electricity usage today: everything the home consumed on electricity - grid import plus solar used directly plus battery discharge, minus export. Energy that charged the battery today is not counted here; it counts on the day the battery discharges it. Directly beneath it, the cost of what the home took from the grid today (the hourly-priced gross import cost, never netted against feed-in), then today's gross exchange with the grid: imported and exported kWh, both at the meter. The first sub-line states the battery balance: today's net-stored energy is excluded once it is large enough to notice, otherwise the line reads the balance as included. The self-consumption share lives in the Solar today card.";
 
 // The combined electricity card (owner decision, 8 Dec 2026): the
 // former "From the grid" and "Electricity usage" cards merged into
 // one, freeing a stats slot. The headline is the household's
-// electricity consumption today; directly beneath it, emphasized on
-// the shared secondary scale (owner decision, 8 Dec 2026), the
-// grid's gross in/out split; the battery balance and the week and
+// electricity consumption today; directly beneath it, the gross grid
+// import cost on the shared muted sub-figure scale (the same size as
+// the Gas/heating card's cost line), then the grid's gross in/out
+// split as a muted sub-line; the battery balance and the week and
 // month usage references sit in the sub-lines. The same fixed
 // composition as every metric card - the title, the big figure and
 // the secondary split at the top, then exactly two sub-lines at the
@@ -88,13 +89,22 @@ function StatsHeader() {
             <CardTitle className={STAT_HEADLINE}>
               {formatKwh(usageToday)}
             </CardTitle>
-            {/* The grid's gross in/out split, directly beneath the
-              main number (owner decision, 8 Dec 2026): both figures on
-              the shared muted sub-figure scale - one step smaller than
-              the secondary scale so the wording fits a narrow cell,
-              in the muted foreground. Always present - a muted dash
-              per figure before the first data. */}
+            {/* The cost of what the home took from the grid today -
+              the hourly-priced gross import cost, never netted against
+              feed-in. On the shared muted sub-figure scale, the same
+              size as the Gas/heating card's cost line; a muted dash
+              until the price rows exist. */}
             <p className={STAT_SUBFIGURE}>
+              Grid import cost{" "}
+              {formatEur(summary === null ? null : summary.today.cost_eur)}
+            </p>
+            {/* The grid's gross in/out split, directly beneath the
+              cost (owner decision, 8 Dec 2026): both figures as a
+              muted sub-line in the same voice as the bottom lines, so
+              the long wording always fits a narrow cell. Always
+              present - a muted dash per figure before the first
+              data. */}
+            <p className="text-xs text-muted-foreground tabular-nums">
               {summary === null
                 ? `${PLACEHOLDER} in, ${PLACEHOLDER} out`
                 : `${summary.today.import_kwh.toFixed(1)} kWh in, ${summary.today.export_kwh.toFixed(1)} kWh out`}
